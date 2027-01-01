@@ -1,0 +1,10 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+---
+<nav aria-label="章节导航" class="toc-links">
+  <ul>{headings.map(({ depth, slug, text }) =>
+    <li class:list={[{ subheading: depth === 3 }]}><a href={'#' + slug}>{text}</a></li>
+  )}</ul>
+</nav>

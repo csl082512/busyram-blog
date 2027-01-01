@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro';
+import { publishedPosts, tagPath, tagsFor } from '../../lib/journal';
+const tags = tagsFor(await publishedPosts());
+---
+<Site title="标签" section="tags">
+  <header class="page-heading"><h1>标签</h1><p>从一个主题开始阅读。</p></header>
+  {tags.length ? <ul class="topics">{tags.map(([name, count]) =>
+    <li><a href={tagPath(name)}>
+      <span class="topic-name"><span aria-hidden="true">#</span>{name}</span>
+      <span class="topic-count">{count} 篇 <span aria-hidden="true">↗</span></span>
+    </a></li>
+  )}</ul> : <p class="empty-note">目前还没有文章标签。</p>}
+</Site>

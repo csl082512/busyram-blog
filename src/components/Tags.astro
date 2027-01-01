@@ -1,0 +1,8 @@
+---
+import { tagPath } from '../lib/journal';
+interface Props { tags: string[] }
+const { tags } = Astro.props;
+---
+{tags.length > 0 && <ul class="tag-links" aria-label="文章标签">
+  {tags.map(tag => <li><a href={tagPath(tag)}><span aria-hidden="true">#</span>{tag}</a></li>)}
+</ul>}

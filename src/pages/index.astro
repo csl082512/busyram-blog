@@ -1,0 +1,30 @@
+---
+import Site from '../layouts/Site.astro';
+import Cover from '../components/Cover.astro';
+import Entries from '../components/Entries.astro';
+import Tags from '../components/Tags.astro';
+import ridge from '../assets/ridgeline.jpg';
+import { publishedPosts, postPath, isoDay, sitePath } from '../lib/journal';
+
+const [lead, ...others] = await publishedPosts();
+const image = lead?.data.cover ?? { src: ridge, alt: 'BusyRam 山野版画：一只盘羊站在群峰之间的山脊上。' };
+---
+<Site section="home">
+  {lead ? <section class="feature" aria-labelledby="cover-title">
+    <div class="feature-copy">
+      <div class="meta-line"><span class="rubric">最新文章</span><span class="meta-sep" aria-hidden="true"></span><time datetime={isoDay(lead.data.date)}>{isoDay(lead.data.date).replaceAll('-', '.')}</time></div>
+      <h1 id="cover-title">{lead.data.title}</h1>
+      <p class="feature-summary">{lead.data.description}</p>
+      <Tags tags={lead.data.tags} />
+      <a class="button" href={postPath(lead)}>阅读文章 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="feature-art"><Cover {...image} sizes="(min-width: 1250px) 640px, (min-width: 800px) 51vw, 100vw" /></div>
+  </section> : <section class="page-heading"><h1>BusyRam</h1><p>第一篇文章正在准备中。</p></section>}
+  {others.length > 0 && <section class="recent" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <h2 id="recent-title">近期文章</h2>
+      <a class="text-link" href={sitePath('archive/')}>全部归档 <span aria-hidden="true">↗</span></a>
+    </div>
+    <Entries posts={others.slice(0, 6)} />
+  </section>}
+</Site>

@@ -1,0 +1,10 @@
+---
+import Site from '../layouts/Site.astro';
+import { sitePath } from '../lib/journal';
+---
+<Site title="页面未找到">
+  <section class="page-heading missing">
+    <span class="rubric">404</span><h1>这页走丢了</h1><p>可以回到首页，继续翻阅手记。</p>
+    <a class="button" href={sitePath()}>返回首页 <span aria-hidden="true">→</span></a>
+  </section>
+</Site>
