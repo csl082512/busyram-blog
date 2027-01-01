@@ -1,0 +1,9 @@
+---
+import { beijingTime, type Post } from '../lib/journal';
+interface Props { post: Post; list?: boolean }
+const { post, list = false } = Astro.props;
+const local = beijingTime(post.data.date);
+const day = local.slice(0, 10);
+const timed = Boolean(post.data.weibo);
+---
+<time class:list={['post-date', { 'entry-date': list }]} datetime={timed ? post.data.date.toISOString() : day}><span>{day.replaceAll('-', '.')}</span>{timed && <>{' '}<span class="post-clock">{local.slice(11)}</span></>}</time>

@@ -142,6 +142,30 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .next-story:hover span { color: var(--rust); }
 .about-copy { max-width: 42em; border-top: 2px solid var(--pine); padding-top: 28px; }
 
+.post-date { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.post-date.entry-date { display: flex; flex-direction: column; }
+.post-clock { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.year-jumps, .page-links, .page-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.year-jumps { margin: 0 0 30px; }
+.year-jumps a, .page-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 3px 11px; border: 1px solid var(--line); border-radius: 3px; font-size: 14px; }
+.year-jumps a:hover, .page-links a:hover { border-color: var(--pine); color: var(--rust); }
+.year-group { scroll-margin-top: 16px; }
+.page-links { margin-top: 22px; gap: 12px; }
+.page-links a[aria-current] { background: var(--pine); color: var(--paper); border-color: var(--pine); }
+.weibo-reader { max-width: 720px; padding-top: clamp(32px, 5vw, 68px); }
+.wb-heading { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.wb-heading h1 { font: 500 clamp(16px, 2vw, 19px)/1.5 var(--mono); color: var(--muted); }
+.wb-heading .post-clock { font: inherit; }
+.weibo-reader .reading-grid { margin-top: 20px; }
+.wb-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 18px 0; }
+.wb-gallery figure { min-width: 0; margin: 0; }
+.wb-gallery figure:only-child { grid-column: 1 / -1; }
+.wb-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: 3px; background: #edede3; }
+.wb-gallery figure:only-child img { aspect-ratio: auto; max-height: 65vh; object-fit: contain; }
+.wb-credit { display: block; margin: 0 0 8px; font: 600 14px/1.75 var(--sans); color: var(--pine); }
+.prose .wb-quote { margin: 24px 0; padding: 16px 20px; font-family: inherit; }
+
 @media (max-width: 799px) {
   .frame { width: calc(100% - 44px); }
   .masthead-inner { min-height: 66px; }
@@ -178,6 +202,9 @@ h1, h2, h3 { overflow-wrap: anywhere; }
   .feature-summary, .entry-main p { font-size: 15px; }
   .entry { grid-template-columns: minmax(0, 1fr) 28px; grid-template-areas: "date arrow" "story story"; gap: 4px 10px; padding: 18px 0; }
   .entry-date { grid-area: date; padding: 2px 0; align-self: center; }
+  .post-date.entry-date { flex-direction: row; }
+  .wb-gallery { gap: 10px; }
+  .prose .wb-quote { padding: 12px; }
   .entry-main { grid-area: story; }
   .entry-arrow { grid-area: arrow; margin: 0; }
   .topic-name { font-size: 21px; }

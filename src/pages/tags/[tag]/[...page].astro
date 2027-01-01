@@ -1,0 +1,25 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Entries from '../../../components/Entries.astro';
+import PageLinks from '../../../components/PageLinks.astro';
+import { listingPages, publishedPosts, sitePath, tagId, tagPath, tagsFor } from '../../../lib/journal';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return tagsFor(posts).flatMap(([tag]) => listingPages(posts.filter(p => p.data.tags.includes(tag))).map(page => ({
+    params: {tag: tagId(tag), page: page.number === 1 ? undefined : String(page.number)},
+    props: {tag, page},
+  })));
+}
+const {tag, page} = Astro.props;
+---
+<Site title={'标签：' + tag + (page.number > 1 ? ' · 第 ' + page.number + ' 页' : '')} section="tags">
+  <header class="page-heading">
+    <a class="back-link" href={sitePath('tags/')}>← 全部标签</a>
+    <h1><span class="hash">#</span>{tag}</h1><p>该标签下共有 {page.total} 篇文章。{page.count > 1 && ' 第 ' + page.number + ' / ' + page.count + ' 页。'}</p>
+  </header>
+  <section class="tag-entries" aria-label={tag + '文章'}>
+    <Entries posts={page.posts} heading="h2" />
+    <PageLinks root={tagPath(tag)} number={page.number} count={page.count} />
+  </section>
+</Site>

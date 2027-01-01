@@ -1,0 +1,40 @@
+---
+import Site from '../../layouts/Site.astro';
+import Entries from '../../components/Entries.astro';
+import PageLinks from '../../components/PageLinks.astro';
+import { isoDay, listingPages, listingUrl, PAGE_SIZE, publishedPosts, sitePath, type Post } from '../../lib/journal';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  const years = new Map<string,{year: string; first: number; total: number}>();
+  posts.forEach((post, i) => {
+    const year = isoDay(post.data.date).slice(0, 4);
+    if (!years.has(year)) years.set(year, {year, first: 1 + Math.floor(i / PAGE_SIZE), total: 0});
+    years.get(year)!.total++;
+  });
+  return listingPages(posts).map(page => ({
+    params: {page: page.number === 1 ? undefined : String(page.number)},
+    props: {page, years: [...years.values()]},
+  }));
+}
+const {page, years} = Astro.props;
+const root = sitePath('archive/');
+const groups = new Map<string,Post[]>();
+for (const post of page.posts) {
+  const y = isoDay(post.data.date).slice(0,4);
+  if (!groups.has(y)) groups.set(y, []);
+  groups.get(y)!.push(post);
+}
+---
+<Site title={page.number === 1 ? '文章归档' : '文章归档 · 第 ' + page.number + ' 页'} section="archive">
+  <header class="page-heading"><h1>文章归档</h1><p>按发布时间倒序排列，共 {page.total} 篇。{page.count > 1 && ' 第 ' + page.number + ' / ' + page.count + ' 页。'}</p></header>
+  {page.count > 1 && <nav aria-label="按年份跳转" class="year-jumps">{years.map(y => <a href={listingUrl(root,y.first) + '#year-' + y.year}>{y.year}</a>)}</nav>}
+  <div class="archive-groups">
+    {[...groups].map(([year, entries]) => <section id={'year-' + year} class="year-group" aria-label={year + ' 年'}>
+      <div class="section-heading"><h2>{year}</h2><span class="count">全年 {years.find(y => y.year === year)?.total} 篇</span></div>
+      <Entries posts={entries} />
+    </section>)}
+    {!page.total && <p class="empty-note">第一篇文章正在准备中。</p>}
+    <PageLinks root={root} number={page.number} count={page.count} />
+  </div>
+</Site>

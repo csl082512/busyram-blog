@@ -21,7 +21,19 @@ export function tagPath(tag: string) {
 
 export async function publishedPosts() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+  posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+  // The same topic can be written AcFun/acfun. Use its oldest spelling so the
+  // index and all links agree, including on case-insensitive filesystems.
+  const key = (tag: string) => tag.normalize('NFC').toLowerCase();
+  const spelling = new Map<string, string>();
+  for (let i = posts.length - 1; i >= 0; i--) {
+    for (const tag of posts[i].data.tags) {
+      if (!spelling.has(key(tag))) spelling.set(key(tag), tag);
+    }
+  }
+  return posts.map(post => ({
+    ...post, data: {...post.data, tags: [...new Set(post.data.tags.map(tag => spelling.get(key(tag))!))]},
+  }));
 }
 
 export function tagsFor(posts: Post[]) {
@@ -33,5 +45,36 @@ export function tagsFor(posts: Post[]) {
 }
 
 export function isoDay(date: Date) {
-  return date.toISOString().slice(0, 10);
+  return beijingTime(date).slice(0, 10);
+}
+
+const beijing = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+export function beijingTime(date: Date) {
+  return beijing.format(date);
+}
+
+export function listingSummary(post: Post) {
+  const { weibo, title, description } = post.data;
+  const first = title.replace(/…$/, '');
+  return weibo && description.startsWith(first)
+    ? description.slice(first.length).trimStart().replace(/^·\s*/, '')
+    : description;
+}
+
+export const PAGE_SIZE = 48;
+
+export function listingPages(posts: Post[]) {
+  const count = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  return Array.from({ length: count }, (_, index) => ({
+    number: index + 1, count, total: posts.length,
+    posts: posts.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+  }));
+}
+
+export function listingUrl(root: string, number: number) {
+  return number === 1 ? root : root + number + '/';
 }

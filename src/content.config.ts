@@ -11,6 +11,7 @@ const posts = defineCollection({
     tags: z.array(z.string().trim().min(1)).default([]).transform(tags => [...new Set(tags)]),
     draft: z.boolean().default(false),
     cover: z.object({ src: image(), alt: z.string().min(1) }).optional(),
+    weibo: z.object({ 编号: z.string(), 发布者: z.string(), 类型: z.string() }).optional(),
   }),
 });
 

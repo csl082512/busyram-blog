@@ -1,17 +1,18 @@
 ---
-import { isoDay, postPath, type Post } from '../lib/journal';
+import { listingSummary, postPath, type Post } from '../lib/journal';
+import PostDate from './PostDate.astro';
 import Tags from './Tags.astro';
 interface Props { posts: Post[]; heading?: 'h2' | 'h3' }
 const { posts, heading: Heading = 'h3' } = Astro.props;
 ---
 <ul class="entry-list">
   {posts.map(post => {
-    const day = isoDay(post.data.date);
+    const summary = listingSummary(post);
     return <li class="entry">
-      <time class="entry-date" datetime={day}>{day.replaceAll('-', '.')}</time>
+      <PostDate post={post} list />
       <div class="entry-main">
         <Heading class="entry-title"><a href={postPath(post)}>{post.data.title}</a></Heading>
-        <p>{post.data.description}</p>
+        {summary && <p>{summary}</p>}
         <Tags tags={post.data.tags} />
       </div>
       <span class="entry-arrow" aria-hidden="true">↗</span>

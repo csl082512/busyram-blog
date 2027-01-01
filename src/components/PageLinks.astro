@@ -1,0 +1,14 @@
+---
+import { listingUrl } from '../lib/journal';
+interface Props { root: string; number: number; count: number }
+const { root, number, count } = Astro.props;
+const pages = Array.from({length: count}, (_, i) => i + 1).filter(i => i === 1 || i === count || Math.abs(i - number) <= 1);
+---
+{count > 1 && <nav class="page-links" aria-label="文章分页">
+  {number > 1 && <a rel="prev" href={listingUrl(root, number - 1)}>← 上一页</a>}
+  <span class="page-numbers">{pages.map((p,i) => <>
+    {i > 0 && pages[i-1] < p - 1 && <span aria-hidden="true">…</span>}
+    <a href={listingUrl(root,p)} aria-label={'第 ' + p + ' 页'} aria-current={p === number ? 'page' : undefined}>{p}</a>
+  </>)}</span>
+  {number < count && <a rel="next" href={listingUrl(root, number + 1)}>下一页 →</a>}
+</nav>}

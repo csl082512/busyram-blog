@@ -4,7 +4,8 @@ import Site from '../../layouts/Site.astro';
 import Cover from '../../components/Cover.astro';
 import Contents from '../../components/Contents.astro';
 import Tags from '../../components/Tags.astro';
-import { publishedPosts, postPath, sitePath, isoDay } from '../../lib/journal';
+import PostDate from '../../components/PostDate.astro';
+import { publishedPosts, postPath, sitePath } from '../../lib/journal';
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -13,18 +14,18 @@ export async function getStaticPaths() {
   }));
 }
 const { post, older } = Astro.props;
-const { title, date, description, tags, cover } = post.data;
+const { title, description, tags, cover, weibo } = post.data;
 const { Content, headings } = await render(post);
 const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 <Site title={title} description={description} article>
-  <article class="reader">
-    <header class="reader-heading">
+  <article class:list={['reader', { 'weibo-reader': weibo }]} aria-label={weibo ? title : undefined}>
+    {weibo ? <header class="wb-heading"><h1><PostDate post={post} /></h1></header> : <header class="reader-heading">
       <a class="back-link" href={sitePath('archive/')}><span aria-hidden="true">←</span> 文章归档</a>
-      <div class="meta-line"><time datetime={isoDay(date)}>{isoDay(date).replaceAll('-', '.')}</time><Tags tags={tags} /></div>
+      <div class="meta-line"><PostDate post={post} /><Tags tags={tags} /></div>
       <h1>{title}</h1>
       <p class="standfirst">{description}</p>
-    </header>
+    </header>}
     <div class:list={['reading-grid', { 'has-toc': sections.length > 0 }]}>
       {sections.length > 0 && <aside class="reader-aside">
         <div class="desktop-toc"><h2>本文目录</h2><Contents headings={sections} /></div>
@@ -36,10 +37,10 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
       <div class="reading-column">
         {cover && <div class="reading-cover"><Cover {...cover} sizes="(min-width: 900px) 720px, 100vw" /></div>}
         <div class="prose"><Content /></div>
-        <nav aria-label="继续阅读" class="read-next">
+        {!weibo && <nav aria-label="继续阅读" class="read-next">
           <a class="text-link" href={sitePath('archive/')}>← 返回归档</a>
           {older && <a class="next-story" href={postPath(older)}><small>更早一篇</small><span>{older.data.title} →</span></a>}
-        </nav>
+        </nav>}
       </div>
     </div>
   </article>

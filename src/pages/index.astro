@@ -3,18 +3,20 @@ import Site from '../layouts/Site.astro';
 import Cover from '../components/Cover.astro';
 import Entries from '../components/Entries.astro';
 import Tags from '../components/Tags.astro';
+import PostDate from '../components/PostDate.astro';
 import ridge from '../assets/ridgeline.jpg';
-import { publishedPosts, postPath, isoDay, sitePath } from '../lib/journal';
+import { publishedPosts, postPath, listingSummary, sitePath } from '../lib/journal';
 
 const [lead, ...others] = await publishedPosts();
+const excerpt = lead && listingSummary(lead);
 const image = lead?.data.cover ?? { src: ridge, alt: 'BusyRam 山野版画：一只盘羊站在群峰之间的山脊上。' };
 ---
 <Site section="home">
   {lead ? <section class="feature" aria-labelledby="cover-title">
     <div class="feature-copy">
-      <div class="meta-line"><span class="rubric">最新文章</span><span class="meta-sep" aria-hidden="true"></span><time datetime={isoDay(lead.data.date)}>{isoDay(lead.data.date).replaceAll('-', '.')}</time></div>
+      <div class="meta-line"><span class="rubric">最新文章</span><span class="meta-sep" aria-hidden="true"></span><PostDate post={lead} /></div>
       <h1 id="cover-title">{lead.data.title}</h1>
-      <p class="feature-summary">{lead.data.description}</p>
+      {excerpt && <p class="feature-summary">{excerpt}</p>}
       <Tags tags={lead.data.tags} />
       <a class="button" href={postPath(lead)}>阅读文章 <span aria-hidden="true">→</span></a>
     </div>
